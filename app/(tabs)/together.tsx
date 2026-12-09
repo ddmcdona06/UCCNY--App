@@ -1,7 +1,9 @@
 import { ScrollView, View, Text, Pressable, Linking } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { router } from 'expo-router';
 import { togetherStyles as s } from '../../styles/together.styles';
 import { colors, spacing } from '../../styles/theme';
+import { PhotoHero } from '../../components/PhotoHero';
 
 const PILLARS = [
   { name: 'Love', color: colors.til.love, body: 'Transforming lives through the welcome and belonging at the heart of the gospel.' },
@@ -11,14 +13,18 @@ const PILLARS = [
 
 export default function Together() {
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.cream }} edges={['top']}>
+    <View style={{ flex: 1, backgroundColor: colors.cream }}>
+      <StatusBar style="light" />
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
-        <View style={s.prideBar}>{colors.pride.map((c) => <View key={c} style={[s.prideSeg, { backgroundColor: c }]} />)}</View>
-        <View style={s.hero}>
-          <Text style={s.eyebrow}>A UCCNY initiative</Text>
-          <Text style={s.title}>Together in Love</Text>
-          <Text style={s.lead}>A Conference-wide initiative to transform lives through the power of Love, Community, and Connection — providing support and education for our clergy and lay leaders, and helping congregations develop innovative, collaborative ministry.</Text>
-        </View>
+        <PhotoHero
+          image={require('../../assets/heroes/together-hero.png')}
+          brand
+          onMenu={() => router.push('/more')}
+          eyebrow="A UCCNY initiative"
+          title="Together in Love"
+          subtitle="Love, Community & Connection."
+          height={214}
+        />
         <Text style={s.sectionLabel}>Three ways we grow together</Text>
         <View style={{ paddingHorizontal: spacing.md }}>
           {PILLARS.map((p) => <View key={p.name} style={s.pillar}>
@@ -43,6 +49,6 @@ export default function Together() {
           <Text style={s.quoteAttr}>— UCC Motto · God is still speaking</Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

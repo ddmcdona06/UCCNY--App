@@ -1,9 +1,8 @@
 import { ScrollView, View, Text, Pressable, Linking } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { global } from '../../styles/global';
-import { SectionHeader } from '../../components/SectionHeader';
 import { colors, spacing, radius, type, shadow } from '../../styles/theme';
+import { PhotoHero } from '../../components/PhotoHero';
 
 const LINKS: { label: string; detail: string; url: string; icon: string }[] = [
   { label: 'Who Are We', detail: 'Our faith, people, and leadership', url: 'https://uccny.org/about', icon: 'people-outline' },
@@ -19,13 +18,18 @@ const LINKS: { label: string; detail: string; url: string; icon: string }[] = [
 
 export default function More() {
   return (
-    <SafeAreaView style={global.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={global.content} showsVerticalScrollIndicator={false}>
-        <SectionHeader eyebrow="New York Conference · UCC" title="More" />
-        <Text style={{ color: colors.inkSoft, fontSize: 15, lineHeight: 23, marginBottom: spacing.md, ...type.body }}>
-          Find the people, resources, and information that support our shared work across New York.
-        </Text>
-        <View style={{ marginTop: spacing.xs }}>
+    <View style={{ flex: 1, backgroundColor: colors.cream }}>
+      <StatusBar style="light" />
+      <ScrollView contentContainerStyle={{ paddingBottom: spacing.xxl }} showsVerticalScrollIndicator={false}>
+        <PhotoHero
+          image={require('../../assets/heroes/more-hero.png')}
+          brand
+          eyebrow="New York Conference · UCC"
+          title="More from UCCNY"
+          subtitle="Resources. Support. Connection."
+          height={196}
+        />
+        <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
           {LINKS.map((l) => (
             <Pressable key={l.label} onPress={() => Linking.openURL(l.url)} accessibilityRole="button" accessibilityLabel={l.label}
               style={({ pressed }) => [{
@@ -43,12 +47,12 @@ export default function More() {
               <Ionicons name="chevron-forward" size={18} color={colors.inkFaint} />
             </Pressable>
           ))}
-        </View>
-        <View style={{ marginTop: spacing.md, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.line }}>
-          <Text style={{ color: colors.inkFaint, fontSize: 12, lineHeight: 19, ...type.body }}>PO Box 487, Syracuse, NY 13209</Text>
-          <Text style={{ color: colors.inkFaint, fontSize: 12, marginTop: 3, ...type.body }}>© 2026 New York Conference, United Church of Christ</Text>
+          <View style={{ marginTop: spacing.md, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.line }}>
+            <Text style={{ color: colors.inkFaint, fontSize: 12, lineHeight: 19, ...type.body }}>PO Box 487, Syracuse, NY 13209</Text>
+            <Text style={{ color: colors.inkFaint, fontSize: 12, marginTop: 3, ...type.body }}>© 2026 New York Conference, United Church of Christ</Text>
+          </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

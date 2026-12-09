@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View, Text, ScrollView, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { router } from 'expo-router';
 import { Calendar, type DateData } from 'react-native-calendars';
-import { global } from '../../styles/global';
 import { calendarStyles as s } from '../../styles/calendar.styles';
 import { colors } from '../../styles/theme';
+import { PhotoHero } from '../../components/PhotoHero';
 import { getEvents, type ChurchEvent } from '../../lib/events';
 import { scheduleEventReminder, cancelEventReminder } from '../../lib/notifications';
 import { EventListItem } from '../../components/EventListItem';
@@ -43,13 +44,18 @@ export default function CalendarScreen() {
   };
 
   return (
-    <SafeAreaView style={global.screen} edges={['top']}>
+    <View style={{ flex: 1, backgroundColor: colors.cream }}>
+      <StatusBar style="light" />
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
-        <View style={s.intro}>
-          <Text style={s.eyebrow}>Gather, learn, and grow</Text>
-          <Text style={s.title}>Conference Calendar</Text>
-          <Text style={s.subtitle}>Find upcoming gatherings, trainings, and opportunities to connect across New York.</Text>
-        </View>
+        <PhotoHero
+          image={require('../../assets/heroes/calendar-hero.png')}
+          brand
+          onMenu={() => router.push('/more')}
+          eyebrow="Gather, learn & grow"
+          title="What's happening."
+          subtitle="Find your next opportunity to connect."
+          height={224}
+        />
         <View style={s.calendarWrap}>
           <Calendar current={selected} onDayPress={(d: DateData) => setSelected(d.dateString)} markedDates={marked} theme={{
             todayTextColor: colors.til.rose, arrowColor: colors.navy, textMonthFontWeight: '700',
@@ -69,6 +75,6 @@ export default function CalendarScreen() {
           </View>
         ) : dayEvents.map((e) => <EventListItem key={e.id} event={e} reminderOn={!!reminders[e.id]} onToggleReminder={() => toggleReminder(e)} />)}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
