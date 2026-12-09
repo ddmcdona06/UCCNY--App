@@ -1,52 +1,95 @@
 import { ScrollView, View, Text, Pressable, Linking, Image } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { homeStyles as s } from '../../styles/home.styles';
-import { global } from '../../styles/global';
 import { colors } from '../../styles/theme';
-import { GridCard } from '../../components/GridCard';
+import { PhotoHero } from '../../components/PhotoHero';
 
-const TILES: { title: string; subtitle: string; accent: string; image: any; icon: string; route?: string; external?: string }[] = [
-  { title: 'Together in Love', subtitle: 'Love, Community, & Connection', accent: colors.til.rose, icon: 'heart', image: require('../../assets/cards/together.jpg'), route: '/together' },
-  { title: 'Calendar', subtitle: 'Events & Trainings', accent: colors.gold, icon: 'calendar', image: require('../../assets/cards/calendar.jpg'), route: '/calendar' },
-  { title: 'Who Are We', subtitle: 'Faith & Staff', accent: colors.til.community, icon: 'people', image: require('../../assets/cards/who.jpg'), external: 'https://uccny.org/about' },
-  { title: 'Resources', subtitle: 'Training & Justice', accent: colors.til.connection, icon: 'book', image: require('../../assets/cards/resources.jpg'), external: 'https://uccny.org/resources' },
-  { title: 'Search & Call', subtitle: 'Ministers & Churches', accent: '#4F46E5', icon: 'search', image: require('../../assets/cards/search.jpg'), external: 'https://uccny.org/search-and-call' },
-  { title: 'NY School of Ministry', subtitle: 'NYSOM', accent: colors.til.love, icon: 'school', image: require('../../assets/cards/nysom.jpg'), external: 'https://uccny.org/sample-page/nysom' },
+type ExploreItem = {
+  title: string;
+  icon: string;
+  color: string;
+  route?: string;
+  external?: string;
+};
+
+// Home surfaces the two native screens (Together, Calendar) plus the two most
+// common website destinations. Search & Call and NYSOM live under More.
+const EXPLORE: ExploreItem[] = [
+  { title: 'Together in Love', icon: 'heart', color: colors.til.rose, route: '/together' },
+  { title: 'Calendar', icon: 'calendar', color: colors.gold, route: '/calendar' },
+  { title: 'Who We Are', icon: 'people', color: colors.til.community, external: 'https://uccny.org/about' },
+  { title: 'Resources', icon: 'book', color: colors.til.connection, external: 'https://uccny.org/resources' },
 ];
 
 export default function Home() {
-  const open = (t: (typeof TILES)[number]) => {
+  const open = (t: ExploreItem) => {
     if (t.route) router.push(t.route as any);
     else if (t.external) Linking.openURL(t.external);
   };
 
   return (
-    <SafeAreaView style={global.screen} edges={['top']}>
+    <View style={s.screen}>
+      <StatusBar style="light" />
       <ScrollView contentContainerStyle={{ paddingBottom: 36 }} showsVerticalScrollIndicator={false}>
-        <View style={s.hero}>
-          <Text style={s.heroEyebrow}>New York Conference · United Church of Christ</Text>
-          <Text style={s.heroTitle}>No matter who you are, you are welcome here.</Text>
-          <Text style={s.heroSub}>A 2,000-year-old faith that never stops growing. Every person, every part of life's journey — no checklist, no exceptions.</Text>
-        </View>
-        <View style={s.sectionIntro}>
-          <Text style={s.sectionEyebrow}>Stay connected</Text>
-          <Text style={s.sectionTitle}>Explore UCCNY</Text>
-        </View>
-        <View style={s.grid}>
-          <View style={s.wideCell}>
-            <Pressable style={s.feature} onPress={() => Linking.openURL('https://uccny.org/annualmeeting')} accessibilityRole="button" accessibilityLabel="Annual Meeting: Revive and Resist, Silver Bay YMCA, Lake George">
-              <Image source={require('../../assets/cards/annual-meeting.png')} style={s.featureImage} resizeMode="cover" />
-              <View style={s.featureOverlay}>
-                <Text style={s.featureEyebrow}>Featured gathering</Text>
-                <Text style={s.featureTitle}>Annual Meeting</Text>
-                <Text style={s.featureLink}>Revive and Resist · Explore details  ›</Text>
+        <PhotoHero
+          image={require('../../assets/heroes/home-hero.png')}
+          brand
+          onMenu={() => router.push('/more')}
+          eyebrow="New York Conference · UCC"
+          title="A place to belong."
+          subtitle="Faith, community and connection. Everyone is welcome."
+          cta={{ label: 'Explore UCCNY', onPress: () => Linking.openURL('https://uccny.org') }}
+          height={330}
+        />
+
+        {/* Featured event */}
+        <View style={s.featureWrap}>
+          <Pressable
+            style={s.feature}
+            onPress={() => Linking.openURL('https://uccny.org/annualmeeting')}
+            accessibilityRole="button"
+            accessibilityLabel="Annual Meeting: Revive and Resist, Silver Bay YMCA, Lake George, May 15 to 16"
+          >
+            <Image source={require('../../assets/heroes/featured-event.png')} style={s.featureImg} resizeMode="cover" />
+            <Image source={require('../../assets/heroes/scrim.png')} style={s.featureScrim} resizeMode="stretch" />
+            <View style={s.featureBody}>
+              <Text style={s.featureTag}>Featured event</Text>
+              <Text style={s.featureTitle}>Annual Meeting</Text>
+              <Text style={s.featureSub}>Revive &amp; Resist · Gather. Connect. Take action.</Text>
+              <View style={s.featureMeta}>
+                <View style={s.metaItem}>
+                  <Ionicons name="calendar-outline" size={13} color={colors.gold} />
+                  <Text style={s.metaText}>May 15–16</Text>
+                </View>
+                <View style={s.metaItem}>
+                  <Ionicons name="location-outline" size={13} color={colors.gold} />
+                  <Text style={s.metaText}>Silver Bay YMCA</Text>
+                </View>
               </View>
-            </Pressable>
-          </View>
-          {TILES.map((t) => <View key={t.title} style={s.cell}><GridCard title={t.title} subtitle={t.subtitle} accent={t.accent} image={t.image} icon={t.icon} onPress={() => open(t)} /></View>)}
+            </View>
+          </Pressable>
+        </View>
+
+        {/* Explore */}
+        <Text style={s.exploreHeading}>Explore</Text>
+        <View style={s.grid}>
+          {EXPLORE.map((t) => (
+            <View key={t.title} style={s.cell}>
+              <Pressable
+                style={s.card}
+                onPress={() => open(t)}
+                accessibilityRole="button"
+                accessibilityLabel={t.title}
+              >
+                <Ionicons name={t.icon as any} size={28} color={t.color} />
+                <Text style={s.cardLabel}>{t.title}</Text>
+              </Pressable>
+            </View>
+          ))}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
